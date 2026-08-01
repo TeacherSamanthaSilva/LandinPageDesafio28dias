@@ -1,0 +1,9 @@
+{
+  "name": "desafio-28-dias-landing",
+  "version": "1.0.0",
+  "description": "Landing page do Desafio 28 Dias — treino em casa com calistenia",
+  "private": true,
+  "scripts": {
+    "dev": "npx serve ."
+  }
+}
