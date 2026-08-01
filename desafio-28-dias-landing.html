@@ -1,0 +1,681 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Desafio 28 Dias — Treino em casa, sem academia</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Space+Mono:wght@400;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg: #17140F;
+    --bg-alt: #1F1B14;
+    --panel: #23201A;
+    --line: #39352C;
+    --text: #F5F1E8;
+    --text-muted: #B4AB99;
+    --amber: #F2A93B;
+    --rust: #E8541F;
+    --olive: #7C8A56;
+    --radius: 2px;
+  }
+
+  *{ margin:0; padding:0; box-sizing:border-box; }
+
+  html{ scroll-behavior:smooth; }
+
+  body{
+    background:var(--bg);
+    color:var(--text);
+    font-family:'Inter', sans-serif;
+    line-height:1.5;
+    overflow-x:hidden;
+  }
+
+  .display{
+    font-family:'Anton', sans-serif;
+    font-weight:400;
+    text-transform:uppercase;
+    letter-spacing:0.01em;
+    line-height:0.95;
+  }
+
+  .mono{
+    font-family:'Space Mono', monospace;
+  }
+
+  a{ color:inherit; text-decoration:none; }
+
+  .wrap{
+    max-width:1180px;
+    margin:0 auto;
+    padding:0 32px;
+  }
+
+  /* ---------- NAV ---------- */
+  nav{
+    position:sticky;
+    top:0;
+    z-index:50;
+    background:rgba(23,20,15,0.9);
+    backdrop-filter:blur(8px);
+    border-bottom:1px solid var(--line);
+  }
+  nav .wrap{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    height:72px;
+  }
+  .brand{
+    font-family:'Anton', sans-serif;
+    font-size:20px;
+    letter-spacing:0.02em;
+  }
+  .brand span{ color:var(--amber); }
+  .nav-cta{
+    background:var(--rust);
+    color:#fff;
+    padding:11px 22px;
+    font-size:14px;
+    font-weight:700;
+    border-radius:var(--radius);
+    transition:transform .15s ease, background .15s ease;
+  }
+  .nav-cta:hover{ background:#ff672f; transform:translateY(-1px); }
+
+  /* ---------- HERO ---------- */
+  header.hero{
+    padding:96px 0 80px;
+    position:relative;
+    border-bottom:1px solid var(--line);
+    background:
+      radial-gradient(ellipse 900px 500px at 85% 0%, rgba(242,169,59,0.10), transparent 60%);
+  }
+  .hero-grid{
+    display:grid;
+    grid-template-columns:1.15fr 0.85fr;
+    gap:64px;
+    align-items:center;
+  }
+  .eyebrow{
+    display:inline-flex;
+    align-items:center;
+    gap:10px;
+    font-family:'Space Mono', monospace;
+    font-size:12.5px;
+    letter-spacing:0.14em;
+    color:var(--amber);
+    margin-bottom:22px;
+  }
+  .eyebrow::before{
+    content:'';
+    width:22px;
+    height:1px;
+    background:var(--amber);
+  }
+  h1.hero-title{
+    font-size:clamp(40px, 5.2vw, 68px);
+    margin-bottom:24px;
+  }
+  h1.hero-title em{
+    font-style:normal;
+    color:var(--amber);
+  }
+  .hero-sub{
+    font-size:18px;
+    color:var(--text-muted);
+    max-width:480px;
+    margin-bottom:36px;
+  }
+  .hero-actions{
+    display:flex;
+    align-items:center;
+    gap:20px;
+    flex-wrap:wrap;
+  }
+  .btn-primary{
+    background:var(--rust);
+    color:#fff;
+    padding:18px 30px;
+    font-size:15.5px;
+    font-weight:700;
+    border-radius:var(--radius);
+    display:inline-block;
+    transition:transform .15s ease, background .15s ease, box-shadow .15s ease;
+    box-shadow:0 0 0 0 rgba(232,84,31,0.4);
+  }
+  .btn-primary:hover{
+    background:#ff672f;
+    transform:translateY(-2px);
+    box-shadow:0 10px 24px -8px rgba(232,84,31,0.55);
+  }
+  .price-tag{
+    font-family:'Space Mono', monospace;
+    font-size:14px;
+    color:var(--text-muted);
+  }
+  .price-tag b{
+    color:var(--text);
+    font-size:16px;
+  }
+
+  /* signature: 28-day tracker grid */
+  .tracker{
+    display:grid;
+    grid-template-columns:repeat(7, 1fr);
+    gap:8px;
+  }
+  .tracker .day{
+    aspect-ratio:1;
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    background:var(--panel);
+    display:flex;
+    align-items:flex-end;
+    justify-content:flex-start;
+    padding:5px;
+    font-family:'Space Mono', monospace;
+    font-size:10px;
+    color:var(--text-muted);
+    position:relative;
+    overflow:hidden;
+    animation:fillDay .5s ease forwards;
+    animation-delay: calc(var(--i) * 35ms);
+    opacity:0;
+  }
+  .tracker .day.on{
+    background:linear-gradient(135deg, var(--amber), var(--rust));
+    color:#1a1408;
+    font-weight:700;
+    border-color:transparent;
+  }
+  @keyframes fillDay{
+    from{ opacity:0; transform:scale(0.7); }
+    to{ opacity:1; transform:scale(1); }
+  }
+  .tracker-caption{
+    margin-top:16px;
+    font-family:'Space Mono', monospace;
+    font-size:12px;
+    color:var(--text-muted);
+    text-align:right;
+  }
+
+  /* ---------- SECTION SHELL ---------- */
+  section{
+    padding:88px 0;
+    border-bottom:1px solid var(--line);
+  }
+  .section-head{
+    max-width:640px;
+    margin-bottom:56px;
+  }
+  .section-eyebrow{
+    font-family:'Space Mono', monospace;
+    font-size:12px;
+    letter-spacing:0.14em;
+    color:var(--olive);
+    margin-bottom:14px;
+    display:block;
+  }
+  .section-title{
+    font-size:clamp(28px, 3.4vw, 42px);
+  }
+  .section-title .accent{ color:var(--amber); }
+
+  /* ---------- PROBLEM ---------- */
+  .problem-list{
+    display:grid;
+    grid-template-columns:repeat(3, 1fr);
+    gap:1px;
+    background:var(--line);
+    border:1px solid var(--line);
+  }
+  .problem-item{
+    background:var(--bg);
+    padding:32px 28px;
+  }
+  .problem-item .x{
+    font-family:'Space Mono', monospace;
+    color:var(--rust);
+    font-size:13px;
+    margin-bottom:14px;
+    display:block;
+  }
+  .problem-item p{
+    color:var(--text-muted);
+    font-size:15.5px;
+  }
+  .problem-item strong{
+    color:var(--text);
+    display:block;
+    font-size:17px;
+    margin-bottom:8px;
+  }
+
+  /* ---------- HOW IT WORKS ---------- */
+  .how-grid{
+    display:grid;
+    grid-template-columns:repeat(2, 1fr);
+    gap:2px;
+    background:var(--line);
+    border:1px solid var(--line);
+  }
+  .how-item{
+    background:var(--bg-alt);
+    padding:36px;
+    display:flex;
+    gap:20px;
+  }
+  .how-num{
+    font-family:'Anton', sans-serif;
+    font-size:34px;
+    color:var(--amber);
+    opacity:0.55;
+    line-height:1;
+    flex-shrink:0;
+  }
+  .how-item h3{
+    font-size:18px;
+    margin-bottom:8px;
+  }
+  .how-item p{
+    color:var(--text-muted);
+    font-size:15px;
+  }
+
+  /* ---------- BENEFITS ---------- */
+  .benefits{
+    display:grid;
+    grid-template-columns:repeat(4, 1fr);
+    gap:24px;
+  }
+  .benefit-card{
+    border:1px solid var(--line);
+    padding:28px 22px;
+    border-radius:var(--radius);
+    background:var(--panel);
+    transition:border-color .15s ease, transform .15s ease;
+  }
+  .benefit-card:hover{
+    border-color:var(--amber);
+    transform:translateY(-3px);
+  }
+  .benefit-mark{
+    width:34px;
+    height:2px;
+    background:var(--amber);
+    margin-bottom:18px;
+  }
+  .benefit-card h4{
+    font-size:16.5px;
+    margin-bottom:10px;
+  }
+  .benefit-card p{
+    font-size:14px;
+    color:var(--text-muted);
+  }
+
+  /* ---------- OFFER ---------- */
+  .offer{
+    background:
+      radial-gradient(ellipse 700px 400px at 15% 20%, rgba(242,169,59,0.09), transparent 60%),
+      var(--bg-alt);
+  }
+  .offer-box{
+    border:1px solid var(--amber);
+    border-radius:var(--radius);
+    padding:56px;
+    display:grid;
+    grid-template-columns:1.2fr 0.8fr;
+    gap:48px;
+    align-items:center;
+    background:var(--panel);
+  }
+  .offer-box h3{
+    font-size:clamp(24px,3vw,32px);
+    margin-bottom:16px;
+  }
+  .offer-box ul{
+    list-style:none;
+    display:flex;
+    flex-direction:column;
+    gap:10px;
+    margin-top:20px;
+  }
+  .offer-box li{
+    font-size:14.5px;
+    color:var(--text-muted);
+    display:flex;
+    gap:10px;
+  }
+  .offer-box li::before{
+    content:'—';
+    color:var(--amber);
+    flex-shrink:0;
+  }
+  .offer-price-block{
+    text-align:center;
+    border-left:1px solid var(--line);
+    padding-left:48px;
+  }
+  .offer-old{
+    font-family:'Space Mono', monospace;
+    font-size:14px;
+    color:var(--text-muted);
+    text-decoration:line-through;
+    margin-bottom:6px;
+  }
+  .offer-new{
+    font-family:'Anton', sans-serif;
+    font-size:54px;
+    color:var(--amber);
+    line-height:1;
+  }
+  .offer-new sup{
+    font-size:22px;
+    top:-1.4em;
+  }
+  .offer-cycle{
+    font-family:'Space Mono', monospace;
+    font-size:12px;
+    color:var(--text-muted);
+    margin:8px 0 24px;
+  }
+  .btn-block{
+    display:block;
+    width:100%;
+    text-align:center;
+    background:var(--rust);
+    color:#fff;
+    padding:18px;
+    font-weight:700;
+    border-radius:var(--radius);
+    transition:background .15s ease, transform .15s ease;
+  }
+  .btn-block:hover{ background:#ff672f; transform:translateY(-2px); }
+
+  /* ---------- FAQ / OBJECTIONS ---------- */
+  .faq{
+    display:flex;
+    flex-direction:column;
+    max-width:760px;
+  }
+  .faq-item{
+    border-bottom:1px solid var(--line);
+    padding:22px 0;
+  }
+  .faq-item summary{
+    cursor:pointer;
+    font-size:16.5px;
+    font-weight:600;
+    list-style:none;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+  }
+  .faq-item summary::-webkit-details-marker{ display:none; }
+  .faq-item summary::after{
+    content:'+';
+    font-family:'Space Mono', monospace;
+    font-size:20px;
+    color:var(--amber);
+    transition:transform .2s ease;
+  }
+  .faq-item[open] summary::after{ transform:rotate(45deg); }
+  .faq-item p{
+    color:var(--text-muted);
+    font-size:14.5px;
+    margin-top:14px;
+    max-width:620px;
+  }
+
+  /* ---------- FOOTER CTA ---------- */
+  footer{
+    padding:96px 0 64px;
+    text-align:center;
+  }
+  footer .display{
+    font-size:clamp(32px, 4.4vw, 54px);
+    margin-bottom:24px;
+  }
+  footer .display .accent{ color:var(--amber); }
+  footer .sub{
+    color:var(--text-muted);
+    margin-bottom:36px;
+    font-size:16px;
+  }
+  .foot-note{
+    margin-top:40px;
+    font-family:'Space Mono', monospace;
+    font-size:11.5px;
+    color:var(--text-muted);
+    opacity:0.6;
+  }
+
+  /* ---------- RESPONSIVE ---------- */
+  @media (max-width: 880px){
+    .hero-grid{ grid-template-columns:1fr; gap:48px; }
+    .tracker{ max-width:320px; margin:0 auto; }
+    .tracker-caption{ text-align:center; max-width:320px; margin-left:auto; margin-right:auto; }
+    .problem-list, .how-grid{ grid-template-columns:1fr; }
+    .benefits{ grid-template-columns:repeat(2, 1fr); }
+    .offer-box{ grid-template-columns:1fr; padding:36px 28px; }
+    .offer-price-block{ border-left:none; border-top:1px solid var(--line); padding-left:0; padding-top:28px; }
+  }
+  @media (max-width: 520px){
+    .benefits{ grid-template-columns:1fr; }
+    .wrap{ padding:0 20px; }
+    .hero-actions{ flex-direction:column; align-items:flex-start; }
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    .tracker .day{ animation:none; opacity:1; }
+    html{ scroll-behavior:auto; }
+  }
+
+  a:focus-visible, summary:focus-visible{
+    outline:2px solid var(--amber);
+    outline-offset:3px;
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="wrap">
+    <div class="brand">DESAFIO <span>28</span> DIAS</div>
+    <a href="#oferta" class="nav-cta">Quero começar</a>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="wrap hero-grid">
+    <div>
+      <span class="eyebrow">CALISTENIA · TREINO EM CASA · SEM EQUIPAMENTO</span>
+      <h1 class="hero-title display">Seu corpo já é <em>equipamento suficiente.</em></h1>
+      <p class="hero-sub">28 dias de treinos guiados com peso do próprio corpo — pensados pra quem quer força, definição e constância sem pisar em academia nem enrolar com exercício isolado.</p>
+      <div class="hero-actions">
+        <a href="#oferta" class="btn-primary">Começar meu desafio agora</a>
+        <span class="price-tag">a partir de <b>R$ 67,90</b></span>
+      </div>
+    </div>
+    <div>
+      <div class="tracker" id="tracker"></div>
+      <div class="tracker-caption">28 aulas liberadas · treine no seu ritmo</div>
+    </div>
+  </div>
+</header>
+
+<section>
+  <div class="wrap">
+    <div class="section-head">
+      <span class="section-eyebrow">O PROBLEMA</span>
+      <h2 class="section-title">Academia lotada, plano caro e treino que <span class="accent">não conversa com sua rotina.</span></h2>
+    </div>
+    <div class="problem-list">
+      <div class="problem-item">
+        <span class="x">SEM ISSO</span>
+        <strong>Mensalidade e deslocamento</strong>
+        <p>Nada de pagar academia, enfrentar trânsito ou depender de horário de funcionamento.</p>
+      </div>
+      <div class="problem-item">
+        <span class="x">SEM ISSO</span>
+        <strong>Aparelho ou equipamento</strong>
+        <p>Só o peso do seu corpo. Treina no quarto, na sala ou no quintal.</p>
+      </div>
+      <div class="problem-item">
+        <span class="x">SEM ISSO</span>
+        <strong>Exercício isolado e chato</strong>
+        <p>Treinos funcionais e progressivos, feitos pra manter o foco — não pra você desistir na semana 2.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="section-head">
+      <span class="section-eyebrow">COMO FUNCIONA</span>
+      <h2 class="section-title">28 dias. Um plano <span class="accent">por dia.</span> Zero enrolação.</h2>
+    </div>
+    <div class="how-grid">
+      <div class="how-item">
+        <div class="how-num display">01</div>
+        <div>
+          <h3>Aulas liberadas todos os dias</h3>
+          <p>Você entra, vê o treino do dia e começa. Sem planilha confusa, sem precisar montar nada sozinho.</p>
+        </div>
+      </div>
+      <div class="how-item">
+        <div class="how-num display">02</div>
+        <div>
+          <h3>Treinos curtos e guiados</h3>
+          <p>Sessões objetivas, com execução explicada passo a passo — cabe na rotina mais cheia.</p>
+        </div>
+      </div>
+      <div class="how-item">
+        <div class="how-num display">03</div>
+        <div>
+          <h3>Progressão pensada pra evoluir rápido</h3>
+          <p>Cada semana aumenta a exigência de forma controlada, mesmo se você estiver começando do zero.</p>
+        </div>
+      </div>
+      <div class="how-item">
+        <div class="how-num display">04</div>
+        <div>
+          <h3>Se adapta ao seu nível</h3>
+          <p>Ritmo flexível: ajusta a intensidade sem travar seu progresso ou te tirar do desafio.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="section-head">
+      <span class="section-eyebrow">O QUE VOCÊ CONSTRÓI</span>
+      <h2 class="section-title">Força, massa e um <span class="accent">hábito que fica.</span></h2>
+    </div>
+    <div class="benefits">
+      <div class="benefit-card">
+        <div class="benefit-mark"></div>
+        <h4>Força real</h4>
+        <p>Movimentos de calistenia constroem força funcional, não só estética.</p>
+      </div>
+      <div class="benefit-card">
+        <div class="benefit-mark"></div>
+        <h4>Ganho de massa</h4>
+        <p>Progressão de carga com o próprio peso corporal estimula hipertrofia.</p>
+      </div>
+      <div class="benefit-card">
+        <div class="benefit-mark"></div>
+        <h4>Condicionamento</h4>
+        <p>Treinos que elevam resistência e queima calórica desde as primeiras semanas.</p>
+      </div>
+      <div class="benefit-card">
+        <div class="benefit-mark"></div>
+        <h4>Constância</h4>
+        <p>28 dias é o tempo certo pra transformar treino em hábito — não em tentativa.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="offer" id="oferta">
+  <div class="wrap">
+    <div class="offer-box">
+      <div>
+        <span class="section-eyebrow">ACESSO COMPLETO</span>
+        <h3 class="display">Desafio 28 Dias</h3>
+        <p style="color:var(--text-muted); font-size:15px;">Treinos guiados, progressivos e adaptáveis — tudo o que você precisa pra treinar em casa por 28 dias seguidos.</p>
+        <ul>
+          <li>28 dias de treinos liberados</li>
+          <li>Só o peso do corpo, sem equipamento</li>
+          <li>Progressão semanal guiada</li>
+          <li>Acesso pra treinar no seu ritmo</li>
+        </ul>
+      </div>
+      <div class="offer-price-block">
+        <div class="offer-new">R$ 67<sup>,90</sup></div>
+        <div class="offer-cycle">pagamento único · acesso ao desafio completo</div>
+        <a href="#" class="btn-block">Quero meu acesso</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="section-head">
+      <span class="section-eyebrow">DÚVIDAS FREQUENTES</span>
+      <h2 class="section-title">Antes de <span class="accent">começar.</span></h2>
+    </div>
+    <div class="faq">
+      <details class="faq-item" open>
+        <summary>Preciso de algum equipamento?</summary>
+        <p>Não. Todos os treinos usam calistenia e peso do próprio corpo — só precisa de espaço pra se mover.</p>
+      </details>
+      <details class="faq-item">
+        <summary>Sou iniciante, consigo acompanhar?</summary>
+        <p>Sim. Os treinos são progressivos e se adaptam ao seu nível, então você evolui no seu ritmo sem travar.</p>
+      </details>
+      <details class="faq-item">
+        <summary>Quanto tempo dura cada treino?</summary>
+        <p>São sessões curtas e bem guiadas, feitas pra caber no dia a dia sem virar mais uma obrigação cansativa.</p>
+      </details>
+      <details class="faq-item">
+        <summary>Funciona pra emagrecer ou pra ganhar massa?</summary>
+        <p>Os dois. O desafio combina força e condicionamento, então serve pra quem quer queimar calorias e pra quem quer ganhar massa.</p>
+      </details>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <h2 class="display">28 dias começam <span class="accent">hoje.</span></h2>
+    <p class="sub">Sem academia, sem equipamento, sem desculpa.</p>
+    <a href="#oferta" class="btn-primary">Quero começar meu desafio — R$ 67,90</a>
+    <p class="foot-note">DESAFIO 28 DIAS — TREINO EM CASA COM CALISTENIA</p>
+  </div>
+</footer>
+
+<script>
+  // Build the 28-day signature tracker: 4 rows x 7 days, first ~9 "on" to suggest progress mid-cycle
+  const tracker = document.getElementById('tracker');
+  const totalDays = 28;
+  const onCount = 9;
+  for(let i = 0; i < totalDays; i++){
+    const day = document.createElement('div');
+    day.className = 'day' + (i < onCount ? ' on' : '');
+    day.style.setProperty('--i', i);
+    day.textContent = String(i+1).padStart(2,'0');
+    tracker.appendChild(day);
+  }
+</script>
+
+</body>
+</html>
